@@ -243,3 +243,26 @@ reset();const clock=new T.Clock(),cam=new T.Vector3(0,20,350);
  prop.rotation.z+=dt*(5+thr*30);ui(dt);
  R.render(S,C)})();
 </script></body></html>
+// hiện trường cứu hộ
+help=function(dt){const r=res,{x,z}=r.p;r.t+=dt;
+ const spot=[[x-18,z+6],[x+14,z+6],[x,z+29]];
+ r.cs.forEach((k,i)=>k.position.set(spot[i][0],0,Math.max(spot[i][1],z+100+i*8-r.t*28)));
+ if(r.t>4&&!r.teams){const add=o=>(r.o.push(o),o);
+  const pond=add(mesh(new T.CircleGeometry(5,20),0x2a7fd4,x-30,.4,z+6));pond.rotation.x=-Math.PI/2;
+  add(box(1.2,3,1.2,0xd00000,x-27,1.5,z+6));add(box(7,.4,.4,0x222222,x-23,1,z+6));add(man(0xffb703,x-27,z+9));
+  for(let i=0;i<3;i++){const px=x-11,pz=z-3+i*6;add(man(0xffb703,px,pz));const w=add(box(.5,.5,11,0x6fd3ff,0,0,0));w.position.set((px+x)/2,2.5,(pz+z)/2);w.lookAt(x,1,z);r.water.push(w)}
+  [-24,24].forEach(a=>{add(box(.4,.5,48,0xffd400,x+a,2,z));add(box(48,.5,.4,0xffd400,x,2,z+a))});
+  [-10,10].forEach(a=>add(man(0x14305c,x+a,z+26)));add(man(0xffffff,x+19,z+12));
+  r.teams=[0,1,2,3].map(i=>{const g=add(new T.Group());S.add(g);g.add(man(0xeeeeee,0,-2.8),man(0xeeeeee,0,2.8));box(2,.3,4,0xd00000,0,1.8,0,g);g.position.set(x+14+i,0,z+13);return{g}});
+  r.queue=r.v.slice()}
+ const hot=Math.max(0,Math.min(1,(11-r.t)/6));r.fl.forEach(f=>{f.visible=hot>0;f.scale.setScalar(f.userData.k*hot*(.8+Math.random()*.4))});
+ r.water.forEach(w=>{w.visible=r.t<11;w.scale.x=.6+Math.random()});
+ let busy=false;
+ if(r.teams){r.v.forEach(b=>b.v.set(0,0,0));
+  r.teams.forEach(t=>{if(!t.b)t.b=r.queue.shift();if(!t.b)return;busy=true;
+   const goal=t.has?new T.Vector3(x+14,0,z+12):new T.Vector3(t.b.position.x,0,t.b.position.z),d=goal.sub(t.g.position),len=d.length();
+   if(len>1){t.g.position.addScaledVector(d.normalize(),Math.min(len,dt*40));t.g.rotation.y=Math.atan2(d.x,d.z)}
+   else if(t.has){S.remove(t.b);t.b=null;t.has=false}else t.has=true;
+   if(t.has&&t.b){t.b.position.set(t.g.position.x,2.6,t.g.position.z);t.b.rotation.set(Math.PI/2,0,t.g.rotation.y)}})}
+ $('goal').textContent=r.t<4?'🚨 Cứu hộ đang tới':busy?'🚑 Đang khiêng người lên xe':'🚒 Đang dập lửa';
+ if(!r.done&&(r.t>30||r.t>12&&!busy)){r.done=true;end(r.end[0],r.end[1]+' Đội cứu hộ đã dập lửa và đưa mọi người lên xe cứu thương.')}};
