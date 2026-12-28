@@ -1,0 +1,68 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Tao du an Android
+        run: |
+          mkdir -p p/app/src/main/assets p/app/src/main/java/game
+          cp "$(ls *.html | head -n 1)" p/app/src/main/assets/index.html
+          cd p/app/src/main/assets
+          U=https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+          curl -fsSLo three.min.js $U
+          sed -i "s#$U#three.min.js#" index.html
+          cd ../../../..
+          cat > settings.gradle <<'E'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          E
+          echo "plugins { id 'com.android.application' version '8.5.2' apply false }" > build.gradle
+          cat > app/build.gradle <<'E'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'game'
+              compileSdk 34
+              defaultConfig { applicationId 'com.cotruong.game'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          E
+          cat > app/src/main/AndroidManifest.xml <<'E'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.VIBRATE"/>
+            <application android:label="Co Truong 3D" android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+              <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          E
+          cat > app/src/main/java/game/MainActivity.java <<'E'
+          package game;
+          public class MainActivity extends android.app.Activity {
+              @Override protected void onCreate(android.os.Bundle b) {
+                  super.onCreate(b);
+                  android.webkit.WebView w = new android.webkit.WebView(this);
+                  w.getSettings().setJavaScriptEnabled(true);
+                  setContentView(w);
+                  w.loadUrl("file:///android_asset/index.html");
+              }
+          }
+          E
+      - run: gradle -p p assembleDebug
+      - name: Dang tep APK de tai
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp p/app/build/outputs/apk/debug/app-debug.apk CoTruong.apk
+          gh release create "apk-${{ github.run_number }}" CoTruong.apk --title "Game APK" --notes "Tai CoTruong.apk"
