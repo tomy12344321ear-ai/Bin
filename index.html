@@ -207,7 +207,7 @@ function step(dt){
  }else s.vy=0;
  const vy=s.vy,h=Math.cos(s.p)*s.v;
  s.x-=Math.sin(s.yaw)*h*dt;s.z-=Math.cos(s.yaw)*h*dt;s.y+=vy*dt;
- const onRw=Math.abs(s.x)<27&&RW.some(z=>Math.abs(s.z-z)<355)||Math.abs(s.x+80)<13&&s.z<-600&&s.z>-2600;
+ const onRw=!s.jam||Math.abs(s.x)<27&&RW.some(z=>Math.abs(s.z-z)<355)||Math.abs(s.x+80)<13&&s.z<-600&&s.z>-2600;
  if($('fail').checked&&s.air&&s.y>25&&!s.jam){setGear(false);s.jam=true;$('gear').textContent='Càng hỏng'}
  if(s.air&&s.y<=G){s.y=G;
   const water=Math.hypot(s.x-200,s.z+1500)<130;
