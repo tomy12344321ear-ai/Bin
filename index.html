@@ -320,3 +320,7 @@ help=function(dt){const r=res,{x,z}=r.p;r.t+=dt;
  $('goal').textContent=r.t<4?'🚨 Cứu hộ đang tới':busy?'🚑 Đang khiêng người lên xe':'🚒 Đang dập lửa';
  if(!r.done&&(r.t>30||r.t>12&&!busy)){r.done=true;end(r.end[0],r.end[1]+' Đội cứu hộ đã dập lửa và đưa mọi người lên xe cứu thương.')}};
 </script></body></html>
+;(()=>{const w=document.createElement('div');
+ w.style.cssText='position:fixed;left:50%;top:36%;transform:translateX(-50%);background:#d00000;color:#fff;font-weight:700;padding:8px 14px;border-radius:10px;display:none;white-space:nowrap;pointer-events:none';document.body.append(w);
+ (function f(){requestAnimationFrame(f);const on=s.broke&&(run||res);w.style.display=on?'block':'none';
+  if(on)w.textContent='⚠ GÃY CÁNH '+(s.broke>0?'PHẢI':'TRÁI')+'! Chỉ còn một cánh'})()})();
